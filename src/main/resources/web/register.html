@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрација - Auth System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-box">
+            <h1>Регистрација</h1>
+            <form id="registerForm" autocomplete="on">
+                <div class="form-group">
+                    <label for="registerUsername">Корисничко име:</label>
+                    <input type="text" id="registerUsername" name="username" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Е-пошта:</label>
+                    <input type="email" id="registerEmail" name="email" autocomplete="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Лозинка:</label>
+                    <input type="password" id="registerPassword" name="password" autocomplete="new-password" required minlength="6">
+                    <small>Лозинката мора да има најмалку 6 карактери</small>
+                </div>
+                <div class="form-group">
+                    <label for="registerPasswordConfirm">Потврди лозинка:</label>
+                    <input type="password" id="registerPasswordConfirm" name="passwordConfirm" autocomplete="new-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Регистрирај се</button>
+            </form>
+            <div id="registerMessage" class="message"></div>
+            <p class="switch-form">
+                Веќе имате сметка? <a href="index.html">Најавете се</a>
+            </p>
+        </div>
+    </div>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('registerMessage');
+            msg.className = '';
+            msg.textContent = '';
+            const p = document.getElementById('registerPassword').value;
+            const pc = document.getElementById('registerPasswordConfirm').value;
+            if (p !== pc) {
+                msg.className = 'message error';
+                msg.textContent = 'Лозинките не се совпаѓаат';
+                return;
+            }
+            if (p.length < 6) {
+                msg.className = 'message error';
+                msg.textContent = 'Лозинката мора да има најмалку 6 карактери';
+                return;
+            }
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        username: document.getElementById('registerUsername').value.trim(),
+                        email: document.getElementById('registerEmail').value.trim(),
+                        password: p
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    msg.className = 'message success';
+                    msg.textContent = 'Успешна регистрација!';
+                    setTimeout(() => window.location.href = 'index.html', 1500);
+                } else {
+                    msg.className = 'message error';
+                    msg.textContent = data.message || 'Грешка';
+                }
+            } catch (err) {
+                msg.className = 'message error';
+                msg.textContent = 'Грешка при комуникација';
+            }
+        });
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const res = await fetch('/api/verify', { method: 'GET', credentials: 'include' });
+                if ((await res.json()).success) window.location.href = 'dashboard.html';
+            } catch (e) {}
+        });
+    </script>
+</body>
+</html>
+
